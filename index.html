@@ -1,13 +1,135 @@
 <!doctype html>
 <html lang="zh-Hans">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>观影簿 FilmLedger · 支持 Support</title><style>body{font:17px/1.65 system-ui,sans-serif;color:#222;background:#faf9f6;max-width:50rem;margin:4rem auto;padding:0 1.4rem}h1,h2{line-height:1.2}a{color:#214f82}hr{border:0;border-top:1px solid #ccc;margin:2.5rem 0}</style></head>
-<body><main>
-<h1>观影簿 FilmLedger</h1>
-<nav><a href="privacy.html">隐私政策 · Privacy Policy</a></nav>
-<h2>开始使用</h2>
-<ul><li>在「日记」点「记一笔」，输入电影名、IMDb 或豆瓣影片链接。可记具体日期，也可只记年月、年份或日期不详。</li><li>已有记录时，用「导入旧记录或恢复备份」选择文件，预览后再保存。</li><li>「统计」里分别显示看过的电影部数与观看次数。重看会计入观看次数。</li><li>换设备前，在「数据与设置」保存 JSON 完整备份，再在新设备导入。</li></ul>
-<h2>联系支持</h2>
-<p><a href="https://github.com/thefakearchitectstudio-oss/filmledger-support/issues/new">提交问题</a>或<a href="mailto:the.fake.architect.studio@gmail.com">发送支持邮件</a>时，可以注明应用版本、设备型号、系统版本和复现步骤。</p>
-<hr>
-<section lang="en"><h2>Support</h2><p>FilmLedger is a private movie diary with a Simplified Chinese interface. Log an exact or approximate viewing date, or keep it unknown. The Insights tab distinguishes films watched from individual viewings.</p><p>Use the import and restore button on the empty diary, or open Data &amp; Settings to preview an existing file before saving. Export a full JSON backup before moving devices.</p><p><a href="https://github.com/thefakearchitectstudio-oss/filmledger-support/issues/new">Report a problem</a> or <a href="mailto:the.fake.architect.studio@gmail.com">email support</a> with the app version, device, OS version, and steps to reproduce.</p></section>
-</main></body></html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>观影簿 FilmLedger｜电影日记、观影日历与重看统计</title>
+<meta name="description" content="观影簿是 iPhone 和 iPad 上的电影日记。记下看过的电影和日期，翻日历回顾，分开数看过几部和实际看了几次。支持导入旧记录，本机保存，无需注册。">
+<link rel="canonical" href="https://thefakearchitectstudio-oss.github.io/filmledger-support/">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#111012">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:site_name" content="观影簿 FilmLedger">
+<meta property="og:url" content="https://thefakearchitectstudio-oss.github.io/filmledger-support/">
+<meta property="og:title" content="观影簿｜看完电影，记一笔">
+<meta property="og:description" content="哪天看的，翻日历就知道。看过几部、同一部重看几次，随时都能查。">
+<meta property="og:image" content="https://thefakearchitectstudio-oss.github.io/filmledger-support/assets/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="观影簿的电影日记与重看统计">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "MobileApplication",
+  "@id": "https://thefakearchitectstudio-oss.github.io/filmledger-support/#app",
+  "name": "观影簿",
+  "alternateName": "FilmLedger",
+  "url": "https://thefakearchitectstudio-oss.github.io/filmledger-support/",
+  "description": "记录看过的电影、观看日期和每次重看，按日历与年度统计回顾。",
+  "operatingSystem": ["iOS", "iPadOS"],
+  "applicationCategory": "EntertainmentApplication",
+  "inLanguage": "zh-Hans",
+  "screenshot": [
+    "https://thefakearchitectstudio-oss.github.io/filmledger-support/assets/diary.webp",
+    "https://thefakearchitectstudio-oss.github.io/filmledger-support/assets/stats.webp",
+    "https://thefakearchitectstudio-oss.github.io/filmledger-support/assets/rewatch.webp"
+  ],
+  "featureList": ["观影日记与日历","已看片单与待看清单","每次重看单独记","电影部数和实际观看次数分开统计","从受支持的文件导入旧记录","本机保存与文件备份"]
+}
+</script>
+<style>
+:root{color-scheme:dark;background:#111012;color:#faf5ee;font-family:system-ui,-apple-system,"PingFang SC",sans-serif;font-size:16px;line-height:1.65;scroll-padding-top:1.5rem}
+*{box-sizing:border-box}
+body{margin:0}
+a{color:inherit;text-underline-offset:.25em}
+a:focus-visible{outline:2px solid #ffcb78;outline-offset:5px;border-radius:3px}
+img{display:block;max-width:100%;height:auto}
+.wrap{width:min(100% - 2.5rem,65rem);margin-inline:auto}
+header{display:flex;gap:1rem;align-items:center;justify-content:space-between;min-height:4.5rem;border-bottom:1px solid #383137}
+header a{text-decoration:none}
+nav{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.4rem 1rem;color:#d2c6bf;font-size:.875rem}
+.brand{font-weight:750;white-space:nowrap}
+.hero{display:grid;grid-template-columns:1fr minmax(14rem,20rem);align-items:center;gap:3rem;padding-block:3rem 4rem}
+.hero h1{font-size:clamp(2.35rem,5.7vw,4.5rem);line-height:1.15;letter-spacing:-.05em;margin:0 0 1.25rem}
+.hero h1 span{display:block;font-size:.43em;color:#ffcb78;font-weight:700;letter-spacing:0;margin-bottom:.8rem}
+.hero p{max-width:25em;color:#e2d8d2;font-size:clamp(1.06rem,2vw,1.3rem);margin:0 0 1.25rem}
+.hero .details{font-size:.95rem;color:#c5b7af;margin:.95rem 0 0}
+.hero img,.gallery img{border:1px solid #524436;border-radius:1.3rem;background:#191718}
+.hero img{width:min(100%,17rem);margin-inline:auto;box-shadow:0 1rem 4rem #0008}
+.button{display:inline-block;background:#ffcb78;color:#20170d;font-weight:760;text-decoration:none;border-radius:100vw;padding:.65rem 1.15rem}
+section{padding-block:2.6rem;border-top:1px solid #383137}
+h2,h3{line-height:1.35;margin:0}
+h2{font-size:clamp(1.5rem,4vw,2.15rem);margin-bottom:1.4rem}
+h3{font-size:1.1rem}
+p{margin:.4rem 0 0}
+.gallery{display:grid;grid-template-columns:1fr 1fr;gap:2rem}
+figure{margin:0;display:grid;grid-template-columns:minmax(0,9.5rem) 1fr;align-items:center;gap:1rem}
+figcaption p,section p,footer p{color:#d5c9c1}
+dl{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:1.6rem 2rem}
+dt{font-weight:720}
+dd{margin:.3rem 0 0;color:#d5c9c1}
+footer{padding-block:1.5rem 2.5rem;border-top:1px solid #383137;color:#d5c9c1;font-size:.94rem}
+@media(max-width:42rem){
+  .hero{grid-template-columns:1fr;gap:2rem;padding-block:2.2rem 3rem}
+  .hero img{width:min(68vw,16rem);margin-inline:0 auto}
+  .gallery,dl{grid-template-columns:1fr}
+  figure{grid-template-columns:minmax(0,7.75rem) 1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="brand" href="./">观影簿</a>
+  <nav aria-label="导航"><a href="#questions">常见问题</a><a href="#support">联系支持</a><a href="privacy.html">隐私政策</a></nav>
+</header>
+<main>
+  <div class="hero">
+    <div>
+      <h1><span>观影簿 FilmLedger</span>看完电影，记一笔</h1>
+      <p>哪天看的，翻日历就知道。看过几部、同一部重看几次，也随时能查。</p>
+      <a class="button" href="#screens">看看怎么记</a>
+      <p class="details">适用于 iPhone 和 iPad · 无需注册</p>
+    </div>
+    <img src="assets/diary.webp" width="440" height="956" alt="观影簿日记界面，按日期列出看过的电影，并显示 4 部电影、5 次观看">
+  </div>
+
+  <section id="screens" aria-labelledby="screens-title">
+    <h2 id="screens-title">过了一年，也找得回那天</h2>
+    <div class="gallery">
+      <figure>
+        <img src="assets/stats.webp" width="440" height="956" loading="lazy" alt="统计界面，分开显示电影部数、观看记录和重复观看">
+        <figcaption><h3>看过几部，看了几次</h3><p>同一部电影看了两遍，算一部电影、两次观看。打开年度统计，两组数字都看得见。</p></figcaption>
+      </figure>
+      <figure>
+        <img src="assets/rewatch.webp" width="440" height="956" loading="lazy" alt="同一部电影留有两个观看日期，点「再记一次」即可新增记录">
+        <figcaption><h3>重看，也有自己的日期</h3><p>打开片目，点「再记一次」。每一遍的日期都留在这部电影下面。</p></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="questions" aria-labelledby="questions-title">
+    <h2 id="questions-title">常见问题</h2>
+    <dl>
+      <div><dt>记不清以前在哪天看的，还能补记吗？</dt><dd>可以。记得月份或年份就填到那一级，日期完全记不清也可以保存。</dd></div>
+      <div><dt>已有的电影日记能带过来吗？</dt><dd>可以选择自己保存的兼容 CSV 或 JSON 文件。导入前会显示预览，你可以先核对。</dd></div>
+      <div><dt>朋友推荐的电影，可以先存起来吗？</dt><dd>可以。搜片名，或者粘贴 IMDb、豆瓣的影片链接找片，找到后加入待看。</dd></div>
+      <div><dt>记录存在哪里？换手机怎么办？</dt><dd>日记、评分和笔记保存在设备上。换机前在「数据与设置」导出 JSON 完整备份，再到新设备手动恢复。</dd></div>
+    </dl>
+  </section>
+
+  <section lang="en" aria-labelledby="english-title">
+    <h2 id="english-title">FilmLedger for iPhone and iPad</h2>
+    <p>Log the movies you watch and their viewing dates. Use the calendar to find a past viewing, keep every rewatch, and see how many different films you watched each year. No account required. The app interface is in Simplified Chinese.</p>
+  </section>
+</main>
+<footer id="support">
+  <strong>使用帮助</strong>
+  <p><a href="mailto:the.fake.architect.studio@gmail.com">发送邮件</a> · <a href="https://github.com/thefakearchitectstudio-oss/filmledger-support/issues">报告问题</a> · <a href="privacy.html">隐私政策</a></p>
+  <p>联系我们时，可以注明应用版本、设备型号、系统版本和复现步骤。<span lang="en">For help, include your app version, device, OS version, and steps to reproduce.</span></p>
+</footer>
+</div>
+</body>
+</html>
