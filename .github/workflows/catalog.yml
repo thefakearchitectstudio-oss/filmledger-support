@@ -10,7 +10,8 @@ on:
       - 'privacy.html'
       - 'sitemap.xml'
       - 'assets/**'
-      - 'catalog/recent-v1.json'
+      - 'catalog/**'
+      - '.github/workflows/catalog.yml'
 permissions:
   contents: write
 concurrency:
@@ -26,11 +27,13 @@ jobs:
           ref: main
       - name: Refresh Wikidata film metadata
         if: github.event_name != 'push'
-        run: python3 catalog/update.py --release-only-fallback
+        run: |
+          python3 catalog/update.py --release-only-fallback
+          python3 catalog/build_deltas.py
       - name: Publish changed public metadata
         if: github.event_name != 'push'
         run: |
-          git add catalog/recent-v1.json
+          git add catalog/recent-v1.json catalog/deltas-v2.json catalog/deltas
           if ! git diff --cached --quiet; then
             git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Refresh CC0 film catalog'
             git push origin HEAD:main
@@ -40,7 +43,8 @@ jobs:
           mkdir -p site/catalog
           cp index.html privacy.html sitemap.xml site/
           cp -R assets site/
-          cp catalog/recent-v1.json site/catalog/
+          cp catalog/recent-v1.json catalog/deltas-v2.json site/catalog/
+          cp -R catalog/deltas site/catalog/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
