@@ -53,18 +53,36 @@ def subjects(field, start, end, depth=0):
     return {q for q in qids if WORK.fullmatch(q)}
 
 def labels(ids):
-    terms = " ".join("wd:" + q for q in ids)
-    return sparql(f"""
-      SELECT ?film ?imdb ?year ?en ?zh ?hans ?cn WHERE {{
-        VALUES ?film {{ {terms} }}
-        ?film wdt:P345 ?imdb ; wdt:P577 ?release .
-        BIND(YEAR(?release) AS ?year)
-        OPTIONAL {{ ?film rdfs:label ?en . FILTER(LANG(?en) = "en") }}
-        OPTIONAL {{ ?film rdfs:label ?zh . FILTER(LANG(?zh) = "zh") }}
-        OPTIONAL {{ ?film rdfs:label ?hans . FILTER(LANG(?hans) = "zh-hans") }}
-        OPTIONAL {{ ?film rdfs:label ?cn . FILTER(LANG(?cn) = "zh-cn") }}
-      }}
-    """)
+    result = subprocess.run([
+        "curl", "-fsSG", "--max-time", "25", "--user-agent", UA,
+        "--data-urlencode", "action=wbgetentities", "--data-urlencode", "ids=" + "|".join(ids),
+        "--data-urlencode", "props=labels|claims", "--data-urlencode", "languages=en|zh|zh-hans|zh-cn",
+        "--data-urlencode", "format=json", "https://www.wikidata.org/w/api.php"
+    ], capture_output=True, timeout=28)
+    if result.returncode:
+        raise RuntimeError(result.stderr.decode("utf-8", errors="replace").strip())
+    payload = json.loads(result.stdout)
+    if payload.get("error"):
+        raise RuntimeError("Wikidata returned an entity API error")
+    output = []
+    def statements(entity, key):
+        claims = [claim for claim in entity.get("claims", {}).get(key, []) if claim.get("rank") != "deprecated"]
+        best = [claim for claim in claims if claim.get("rank") == "preferred"] or claims
+        return [claim.get("mainsnak", {}).get("datavalue", {}).get("value") for claim in best]
+    for work, entity in payload.get("entities", {}).items():
+        imdbs = {v for v in statements(entity, "P345") if isinstance(v, str) and IMDB.fullmatch(v)}
+        if len(imdbs) != 1:
+            continue
+        years = [v.get("time", "")[1:5] for v in statements(entity, "P577") if isinstance(v, dict) and v.get("precision", 0) >= 9]
+        text = entity.get("labels", {})
+        for year in years:
+            output.append({
+                "film": {"value": "https://www.wikidata.org/entity/" + work},
+                "imdb": {"value": next(iter(imdbs))}, "year": {"value": year},
+                "en": text.get("en", {}), "zh": text.get("zh", {}),
+                "hans": text.get("zh-hans", {}), "cn": text.get("zh-cn", {})
+            })
+    return output
 
 def clean(raw, is_chinese):
     title = " ".join(unicodedata.normalize("NFKC", raw).split())
@@ -104,7 +122,7 @@ def publish(args):
     release_ids = subjects("wdt:P577", midnight - dt.timedelta(days=35), midnight + dt.timedelta(days=9))
     if not release_ids:
         raise RuntimeError("Wikidata returned no releases")
-    last = dt.datetime.fromtimestamp(existing.get("changedThrough", int(now.timestamp()) - 7200), UTC)
+    last = dt.datetime.fromtimestamp(existing.get("changedThrough") or int(now.timestamp()) - 7200, UTC)
     changed_through = existing.get("changedThrough", 0)
     try:
         releases_changed = subjects("schema:dateModified", max(last - dt.timedelta(minutes=35), now - dt.timedelta(days=2)), now)
@@ -116,8 +134,8 @@ def publish(args):
         releases_changed = set()
     ids = sorted(release_ids | releases_changed)
     rows = []
-    for start in range(0, len(ids), 120):
-        rows.extend(labels(ids[start:start + 120]))
+    for start in range(0, len(ids), 45):
+        rows.extend(labels(ids[start:start + 45]))
     entries = normalize(rows)
     if not entries:
         raise RuntimeError("No usable film records")
