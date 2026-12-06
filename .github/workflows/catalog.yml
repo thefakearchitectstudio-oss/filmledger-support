@@ -3,6 +3,14 @@ on:
   schedule:
     - cron: '17 * * * *'
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'privacy.html'
+      - 'sitemap.xml'
+      - 'assets/**'
+      - 'catalog/recent-v1.json'
 permissions:
   contents: write
 concurrency:
@@ -17,11 +25,35 @@ jobs:
         with:
           ref: main
       - name: Refresh Wikidata film metadata
+        if: github.event_name != 'push'
         run: python3 catalog/update.py --release-only-fallback
       - name: Publish changed public metadata
+        if: github.event_name != 'push'
         run: |
           git add catalog/recent-v1.json
           if ! git diff --cached --quiet; then
             git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Refresh CC0 film catalog'
             git push origin HEAD:main
           fi
+      - name: Prepare the public site
+        run: |
+          mkdir -p site/catalog
+          cp index.html privacy.html sitemap.xml site/
+          cp -R assets site/
+          cp catalog/recent-v1.json site/catalog/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  deploy:
+    needs: refresh
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy the support site and current catalog
+        id: deployment
+        uses: actions/deploy-pages@v4
