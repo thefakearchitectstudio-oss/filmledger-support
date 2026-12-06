@@ -140,6 +140,8 @@ def publish(args):
     if not entries:
         raise RuntimeError("No usable film records")
     by_work = {row["work"]: imdb for imdb, row in prior.items()}
+    stamp = int(now.timestamp())
+    latest = existing.get("lastUpdated", {})
     for imdb, row in entries.items():
         if imdb in prior and prior[imdb]["work"] != row["work"]:
             continue
@@ -148,21 +150,30 @@ def publish(args):
         if imdb in prior:
             row["chinese"] = row["chinese"] or prior[imdb]["chinese"]
             row["english"] = row["english"] or prior[imdb]["english"]
+        if row != prior.get(imdb):
+            latest[imdb] = stamp
         prior[imdb] = row
         by_work[row["work"]] = imdb
-    records = sorted(prior.values(), key=lambda row: row["imdb"])
-    if len(records) > 15000:
-        raise RuntimeError("Feed reached the size cap; rebase the bundled catalog before adding more")
-    version = max(int(now.timestamp()), existing.get("revision", 0) + 1) if records != existing.get("movies") else existing["revision"]
-    doc = {"schema": 1, "revision": version, "changedThrough": changed_through, "source": "Wikidata CC0", "movies": records}
+    ordered = sorted(prior.values(), key=lambda row: (
+        row["work"] in release_ids, latest.get(row["imdb"], existing.get("revision", stamp)), row["imdb"]
+    ), reverse=True)
+    records = sorted(ordered[:10000], key=lambda row: row["imdb"])
+    version = max(stamp, existing.get("revision", 0) + 1) if records != existing.get("movies") else existing["revision"]
+    doc = {"schema": 1, "revision": version, "changedThrough": changed_through, "source": "Wikidata CC0",
+           "movies": records, "lastUpdated": {row["imdb"]: latest.get(row["imdb"], existing.get("revision", stamp))
+                                              for row in records}}
     text = json.dumps(doc, ensure_ascii=False, separators=(",", ":")) + "\n"
-    if len(text.encode()) > 3000000:
-        raise RuntimeError("Feed is too large for the app")
+    while len(text.encode()) > 3000000:
+        ordered = ordered[:len(doc["movies"]) - 1000]
+        doc["movies"] = sorted(ordered, key=lambda row: row["imdb"])
+        doc["lastUpdated"] = {row["imdb"]: doc["lastUpdated"][row["imdb"]] for row in doc["movies"]}
+        doc["revision"] = max(stamp, existing.get("revision", 0) + 1)
+        text = json.dumps(doc, ensure_ascii=False, separators=(",", ":")) + "\n"
     if not OUT.exists() or OUT.read_text() != text:
         temporary = OUT.with_suffix(".new")
         temporary.write_text(text, encoding="utf-8")
         temporary.replace(OUT)
-    print(f"{len(records)} verified records; revision {version}; {len(releases_changed)} updated films checked")
+    print(f"{len(doc['movies'])} verified records; revision {doc['revision']}; {len(releases_changed)} updated films checked")
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
